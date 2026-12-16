@@ -129,7 +129,7 @@ h1, h2, h3 { margin: 0; line-height: 1.2; }
 .section-head h2 { font-size: 22px; }
 
 /* ---------- Home ---------- */
-.hero { padding: 48px 0 24px; }
+.hero { padding-top: 48px; padding-bottom: 24px; }
 .hero h1 { font-size: clamp(32px, 5vw, 46px); font-weight: 700; letter-spacing: -0.5px; }
 .hero p { color: var(--muted); font-size: 17px; margin: 14px 0 26px; max-width: 480px; }
 .search-box { display: grid; grid-template-columns: 1fr 1fr 1fr auto; gap: 12px; align-items: end; }
@@ -322,14 +322,26 @@ tr:last-child td { border-bottom: 0; }
 }
 @media (max-width: 560px) {
   .container { padding: 0 16px; }
-  .hero { padding: 28px 0 20px; }
-  .hero h1 { font-size: 28px; }
-  .hero p { font-size: 15px; margin: 10px 0 20px; }
+  .hero { padding-top: 24px; padding-bottom: 18px; }
+  .hero h1 { font-size: 27px; }
+  .hero p { font-size: 14px; margin: 10px 0 18px; }
+  .search-box { grid-template-columns: 1fr 1fr; gap: 10px; padding: 14px; }
+  .search-box .field-lokasi, .search-box .btn { grid-column: 1 / -1; }
   .hero-stats { gap: 12px 20px; font-size: 13px; }
-  .page-title { font-size: 24px; }
-  .detail-layout h1 { font-size: 23px; }
+  .page-title { font-size: 22px; }
+  .page-head { margin: 16px 0 14px; gap: 10px; }
+  .section-head { margin: 22px 0 12px; align-items: baseline; }
+  .section-head h2 { font-size: 18px; }
+  .section-head .link { white-space: nowrap; font-size: 13px; }
+  .detail-layout h1 { font-size: 22px; }
+  .mini-card .placeholder, .kos-card .placeholder { aspect-ratio: 16 / 9; max-height: 185px; }
   .map { height: 180px; }
-  .features, .grid-3, .stats, .row, .check-grid { grid-template-columns: 1fr; }
+  .features, .grid-3, .row, .check-grid { grid-template-columns: 1fr; }
+  .stats { grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px; }
+  .stat { padding: 12px 14px; }
+  .stat .num { font-size: 22px; }
+  .stat .lbl { font-size: 12px; }
+  .hero-stats { gap: 6px 14px; font-size: 13px; margin-top: 16px; }
   .auth-card, .form-card { padding: 20px; }
   .cta-owner .btn { width: 100%; }
 }
