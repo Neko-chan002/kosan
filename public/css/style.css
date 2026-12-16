@@ -119,7 +119,7 @@ input[type=file].input::file-selector-button {
   background: var(--green-soft); border-radius: 12px; display: flex; align-items: center; justify-content: center;
   color: #2c4a40; font-weight: 600; font-size: 14px; overflow: hidden; position: relative;
 }
-.placeholder img { width: 100%; height: 100%; object-fit: cover; }
+.placeholder img { width: 100%; height: 100%; object-fit: cover; object-position: center; display: block; }
 
 h1, h2, h3 { margin: 0; line-height: 1.2; }
 .page-title { font-size: 28px; font-weight: 700; }
@@ -181,8 +181,8 @@ h1, h2, h3 { margin: 0; line-height: 1.2; }
 /* ---------- Detail & Galeri Slider ---------- */
 .gallery { display: grid; grid-template-columns: 2fr 1fr; gap: 12px; padding-top: 24px; }
 .gallery .main { height: 300px; cursor: pointer; }
-.gallery .side { display: grid; gap: 12px; grid-template-rows: 1fr 1fr; }
-.gallery .side .placeholder { cursor: pointer; }
+.gallery .side { display: grid; gap: 12px; height: 300px; grid-template-rows: minmax(0, 1fr) minmax(0, 1fr); }
+.gallery .side .placeholder { height: 100%; min-height: 0; cursor: pointer; }
 .slide-nav {
   position: absolute; top: 50%; transform: translateY(-50%); width: 34px; height: 34px; border-radius: 50%;
   border: 0; background: rgba(255,255,255,.9); color: var(--text); font-size: 18px; cursor: pointer;
@@ -264,7 +264,7 @@ tr:last-child td { border-bottom: 0; }
 @media (max-width: 860px) {
   .search-box, .cari-layout, .detail-layout, .gallery, .admin-grid { grid-template-columns: 1fr; }
   .gallery .main { height: auto; aspect-ratio: 16 / 10; }
-  .gallery .side { grid-template-columns: 1fr 1fr; grid-template-rows: auto; }
+  .gallery .side { height: auto; grid-template-columns: 1fr 1fr; grid-template-rows: auto; }
   .gallery .side .placeholder { height: auto; aspect-ratio: 16 / 10; }
   .features, .grid-3, .stats { grid-template-columns: 1fr 1fr; }
   .kos-card { grid-template-columns: 180px 1fr; gap: 16px; }
