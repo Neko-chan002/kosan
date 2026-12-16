@@ -25,7 +25,7 @@ function seed() {
     n++;
     const owner = users.find((u) => u.id === ownerId);
     return {
-      id: crypto.randomUUID(),
+      id: 'kosan-' + n,
       ownerId,
       nama,
       alamat,
