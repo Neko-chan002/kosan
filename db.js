@@ -35,7 +35,7 @@ function seed() {
       kamarTersedia,
       whatsapp: owner.whatsapp,
       deskripsi,
-      foto: [],
+      foto: [`/img/kosan-${n}.jpg`],
       status: 'approved',
       alasanTolak: '',
       views: Math.floor(Math.random() * 180) + 10,
@@ -96,7 +96,8 @@ save();
 
 function hapusFoto(list) {
   (list || []).forEach((f) => {
-    const rel = String(f || '').replace(/^\/?uploads\/?/, '');
+    if (!String(f || '').startsWith('/uploads/')) return;
+    const rel = String(f).replace(/^\/?uploads\/?/, '');
     const p = path.join(ROOT_UPLOADS, rel);
     if (p.startsWith(ROOT_UPLOADS)) fs.rm(p, { force: true }, () => {});
   });
