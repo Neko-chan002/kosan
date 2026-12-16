@@ -7,12 +7,16 @@ const auth = require('./routes/auth');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
+app.set('trust proxy', 1);
 
 app.set('view engine', 'ejs');
 app.set('views', path.join(__dirname, 'views'));
 app.use(express.urlencoded({ extended: true }));
 app.use(express.json());
 app.use(express.static(path.join(__dirname, 'public')));
+if (process.env.VERCEL) {
+  app.use('/uploads', express.static('/tmp/kosanku-uploads'));
+}
 app.use(
   session({
     name: 'kosanku.sid',
@@ -58,7 +62,11 @@ app.use((err, req, res, next) => {
   res.redirect(req.get('referer') || '/');
 });
 
-app.listen(PORT, () => {
-  console.log(`KosanKu berjalan di http://localhost:${PORT}`);
-  console.log(auth.GOOGLE_AKTIF ? `Login Google AKTIF (redirect: ${auth.REDIRECT_URI})` : 'Login Google mode DEMO (isi GOOGLE_CLIENT_ID & GOOGLE_CLIENT_SECRET di .env untuk mengaktifkan)');
-});
+if (require.main === module) {
+  app.listen(PORT, () => {
+    console.log(`KosanKu berjalan di http://localhost:${PORT}`);
+    console.log(auth.GOOGLE_AKTIF ? `Login Google AKTIF (redirect: ${auth.REDIRECT_URI})` : 'Login Google mode DEMO (isi GOOGLE_CLIENT_ID & GOOGLE_CLIENT_SECRET di .env untuk mengaktifkan)');
+  });
+}
+
+module.exports = app;

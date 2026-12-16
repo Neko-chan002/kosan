@@ -3,8 +3,9 @@ const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 
-const FILE = path.join(__dirname, 'data', 'db.json');
-const ROOT_UPLOADS = path.join(__dirname, 'public', 'uploads');
+const IS_VERCEL = !!process.env.VERCEL;
+const FILE = IS_VERCEL ? '/tmp/kosanku-db.json' : path.join(__dirname, 'data', 'db.json');
+const ROOT_UPLOADS = IS_VERCEL ? '/tmp/kosanku-uploads' : path.join(__dirname, 'public', 'uploads');
 
 function seed() {
   const hari = 86400000;
@@ -95,7 +96,8 @@ save();
 
 function hapusFoto(list) {
   (list || []).forEach((f) => {
-    const p = path.join(__dirname, 'public', f);
+    const rel = String(f || '').replace(/^\/?uploads\/?/, '');
+    const p = path.join(ROOT_UPLOADS, rel);
     if (p.startsWith(ROOT_UPLOADS)) fs.rm(p, { force: true }, () => {});
   });
 }
