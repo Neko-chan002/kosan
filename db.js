@@ -35,7 +35,7 @@ function seed() {
       kamarTersedia,
       whatsapp: owner.whatsapp,
       deskripsi,
-      foto: [`/img/kosan-${n}.jpg`],
+      foto: [`/img/kosan-${n}.jpg`, `/img/lingkungan-${n}.jpg`],
       status: 'approved',
       alasanTolak: '',
       views: Math.floor(Math.random() * 180) + 10,
