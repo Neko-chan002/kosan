@@ -1,0 +1,88 @@
+<%- include('../partials/header', { title: 'Ringkasan Admin', adminNav: true }) %>
+<section class="container">
+  <div class="page-head">
+    <div>
+      <h1 class="page-title">Ringkasan Admin</h1>
+      <p class="page-sub" style="margin-bottom:0">Halo, <strong><%= admin.name %></strong>. Pantau antrean kosan, pemilik, dan statistik.</p>
+    </div>
+    <a href="/admin/kosan/baru" class="btn">+ Tambah Kosan</a>
+  </div>
+
+  <%- include('../partials/flash') %>
+
+  <div class="stats">
+    <div class="card stat"><div class="num"><%= stats.total %></div><div class="lbl">Total kosan (<%= stats.approved %> tayang)</div></div>
+    <div class="card stat"><div class="num" style="color:#a07800"><%= stats.pending %></div><div class="lbl">Menunggu tinjauan</div></div>
+    <div class="card stat"><div class="num" style="color:var(--green)"><%= stats.pemilik %></div><div class="lbl">Pemilik terdaftar</div></div>
+    <div class="card stat"><div class="num"><%= stats.views %></div><div class="lbl">Total kunjungan kosan</div></div>
+  </div>
+
+  <div class="admin-grid">
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+        <h2 style="font-size:18px">Antrean Persetujuan (<%= antrean.length %>)</h2>
+        <a href="/admin/kosan?status=pending" class="link" style="font-size:13px;white-space:nowrap">Semua kosan →</a>
+      </div>
+      <% if (!antrean.length) { %>
+        <p class="muted" style="margin:0;font-size:14px">Semua pengajuan sudah ditinjau. Tidak ada antrean.</p>
+      <% } else { %>
+        <div class="stack">
+          <% antrean.slice(0, 5).forEach(k => { %>
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;padding-bottom:12px;border-bottom:1px solid var(--border);flex-wrap:wrap">
+              <div>
+                <a href="/kosan/<%= k.id %>" target="_blank"><strong><%= k.nama %></strong></a>
+                <div class="muted" style="font-size:12px"><%= ownerName(k.ownerId) %> · <%= rupiah(k.harga) %> · <%= waktuLalu(k.createdAt) %></div>
+              </div>
+              <div class="actions">
+                <form method="post" action="/admin/kosan/<%= k.id %>/status"><input type="hidden" name="status" value="approved" /><button class="btn btn-sm">Setujui</button></form>
+                <form method="post" action="/admin/kosan/<%= k.id %>/status" onsubmit="const a=prompt('Alasan penolakan (opsional):'); if(a===null) return false; this.alasan.value=a;"><input type="hidden" name="status" value="rejected" /><input type="hidden" name="alasan" value="" /><button class="btn btn-sm btn-ghost">Tolak</button></form>
+                <a href="/admin/kosan/<%= k.id %>/edit" class="btn btn-sm btn-outline">Edit</a>
+              </div>
+            </div>
+          <% }) %>
+        </div>
+      <% } %>
+    </div>
+
+    <div class="stack">
+      <div class="card">
+        <h2 style="font-size:18px;margin-bottom:14px">Sebaran Tipe (Tayang)</h2>
+        <% const maxT = Math.max(1, ...perTipe.map(x => x.n)); %>
+        <% perTipe.forEach(x => { %>
+          <div class="bar-row">
+            <span><%= x.t %></span>
+            <div class="bar-track"><div class="bar-fill" style="width:<%= Math.round(x.n / maxT * 100) %>%"></div></div>
+            <strong><%= x.n %></strong>
+          </div>
+        <% }) %>
+      </div>
+
+      <div class="card">
+        <h2 style="font-size:18px;margin-bottom:12px">Paling Banyak Dilihat</h2>
+        <% populer.forEach(k => { %>
+          <div style="display:flex;justify-content:space-between;font-size:13px;padding:6px 0;border-bottom:1px solid var(--border)">
+            <a href="/kosan/<%= k.id %>" target="_blank"><%= k.nama %></a>
+            <strong><%= k.views || 0 %>×</strong>
+          </div>
+        <% }) %>
+      </div>
+
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+          <h2 style="font-size:18px">Pengguna Terbaru</h2>
+          <a href="/admin/pengguna" class="link" style="font-size:13px">Kelola →</a>
+        </div>
+        <% userBaru.forEach(u => { %>
+          <div style="display:flex;align-items:center;gap:10px;padding:6px 0">
+            <img src="<%= u.picture %>" alt="" style="width:28px;height:28px;border-radius:50%" />
+            <div style="font-size:13px">
+              <a href="/admin/pengguna/<%= u.id %>"><strong><%= u.name %></strong></a>
+              <small class="muted" style="display:block;font-size:11px"><%= u.email %></small>
+            </div>
+          </div>
+        <% }) %>
+      </div>
+    </div>
+  </div>
+</section>
+<%- include('../partials/footer') %>

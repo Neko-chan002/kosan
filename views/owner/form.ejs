@@ -1,0 +1,20 @@
+<%- include('../partials/header', { title: mode === 'baru' ? 'Pasang Kosan' : 'Edit Kosan' }) %>
+<section class="container">
+  <form class="card form-card" method="post" enctype="multipart/form-data"
+    action="<%= mode === 'baru' ? '/saya/pasang' : '/saya/kosan/' + data.id + '/edit' %>">
+    <a href="/saya" class="link" style="font-size:13px">← Kembali ke Kosan Saya</a>
+    <h1 style="margin-top:10px"><%= mode === 'baru' ? 'Pasang kosan Anda' : 'Edit ' + data.nama %></h1>
+    <p class="page-sub">
+      <%= mode === 'baru' ? 'Isi data berikut. Setelah dikirim, admin akan meninjau sebelum tampil di pencarian.' : 'Perubahan data utama akan ditinjau ulang oleh admin.' %>
+    </p>
+
+    <% if (errors.length) { %>
+      <div class="alert alert-error"><ul><% errors.forEach(e => { %><li><%= e %></li><% }) %></ul></div>
+    <% } %>
+
+    <%- include('../partials/kosan-fields', { data }) %>
+
+    <button class="btn btn-block" type="submit"><%= mode === 'baru' ? 'Kirim Kosan' : 'Simpan Perubahan' %></button>
+  </form>
+</section>
+<%- include('../partials/footer') %>

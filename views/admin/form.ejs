@@ -1,0 +1,35 @@
+<%- include('../partials/header', { title: mode === 'baru' ? 'Tambah Kosan' : 'Edit Kosan', adminNav: true }) %>
+<section class="container">
+  <form class="card form-card" method="post" enctype="multipart/form-data"
+    action="<%= mode === 'baru' ? '/admin/kosan/baru' : '/admin/kosan/' + data.id + '/edit' %>">
+    <a href="/admin/kosan" class="link" style="font-size:13px">← Kembali ke kelola kosan</a>
+    <h1 style="margin-top:10px"><%= mode === 'baru' ? 'Tambah kosan' : 'Edit kosan' %></h1>
+    <p class="page-sub"><%= mode === 'baru' ? 'Tambahkan data kosan baru secara langsung.' : 'Perbarui data ' + data.nama + '.' %></p>
+
+    <% if (errors.length) { %>
+      <div class="alert alert-error"><ul><% errors.forEach(e => { %><li><%= e %></li><% }) %></ul></div>
+    <% } %>
+
+    <div class="row field">
+      <div>
+        <label for="ownerId">Pemilik kosan</label>
+        <select id="ownerId" name="ownerId" class="input">
+          <% pemilik.forEach(p => { %><option value="<%= p.id %>" <%= data.ownerId === p.id ? 'selected' : '' %>><%= p.name %> (<%= p.email %>)</option><% }) %>
+        </select>
+      </div>
+      <div>
+        <label for="status">Status</label>
+        <select id="status" name="status" class="input">
+          <option value="approved" <%= data.status === 'approved' ? 'selected' : '' %>>Tayang (tampil di pencarian)</option>
+          <option value="pending" <%= data.status === 'pending' ? 'selected' : '' %>>Menunggu tinjauan</option>
+          <option value="rejected" <%= data.status === 'rejected' ? 'selected' : '' %>>Ditolak</option>
+        </select>
+      </div>
+    </div>
+
+    <%- include('../partials/kosan-fields', { data }) %>
+
+    <button class="btn btn-block" type="submit"><%= mode === 'baru' ? 'Simpan Kosan' : 'Simpan Perubahan' %></button>
+  </form>
+</section>
+<%- include('../partials/footer') %>

@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title><%= typeof title !== 'undefined' ? title + ' · KosanKu' : 'KosanKu – Cari kosan di Cisaranten' %></title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+  <header class="navbar">
+    <div class="container">
+      <a href="<%= locals.adminNav ? '/admin' : '/' %>" class="brand">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>
+        KosanKu<% if (locals.adminNav) { %><span class="admin-tag">ADMIN</span><% } %>
+      </a>
+      <button type="button" class="nav-toggle" id="navToggle" aria-label="Buka menu" aria-expanded="false">☰</button>
+      <nav class="nav-links" id="navMenu">
+        <% if (locals.adminNav) { %>
+          <% if (admin) { %>
+            <div class="nav-main">
+              <a href="/admin" class="<%= path === '/admin' ? 'active' : '' %>">Ringkasan</a>
+              <a href="/admin/kosan" class="<%= path.startsWith('/admin/kosan') ? 'active' : '' %>">Kosan<% if (locals.pendingCount) { %><span class="nav-badge warn"><%= pendingCount %></span><% } %></a>
+              <a href="/admin/pengguna" class="<%= path.startsWith('/admin/pengguna') ? 'active' : '' %>">Pengguna</a>
+              <a href="/" class="hide-sm" target="_blank">Lihat Situs ↗</a>
+            </div>
+            <div class="nav-cta">
+              <div class="nav-user hide-sm"><img src="<%= admin.picture %>" alt="" /><span><%= admin.name.split(' ')[0] %></span></div>
+              <form method="post" action="/admin/logout" style="margin:0"><button class="btn btn-ghost btn-sm">Keluar</button></form>
+            </div>
+          <% } else { %>
+            <a href="/">← Kembali ke Situs</a>
+          <% } %>
+        <% } else { %>
+          <div class="nav-main">
+            <a href="/cari" class="<%= path === '/cari' ? 'active' : '' %>">Cari Kosan</a>
+            <a href="/favorit" class="<%= path === '/favorit' ? 'active' : '' %>">Favorit<span id="favCount" class="nav-badge" hidden>0</span></a>
+            <a href="/bantuan" class="hide-sm <%= path === '/bantuan' ? 'active' : '' %>">Bantuan</a>
+            <% if (owner) { %>
+              <a href="/saya" class="<%= path.startsWith('/saya') && path !== '/saya/profil' ? 'active' : '' %>">Kosan Saya</a>
+            <% } %>
+          </div>
+          <div class="nav-cta">
+            <% if (owner) { %>
+              <a href="/saya/profil" class="nav-user" title="Profil & Pengaturan">
+                <img src="<%= owner.picture %>" alt="" />
+                <span class="hide-sm"><%= owner.name.split(' ')[0] %></span>
+              </a>
+              <a href="/saya/pasang" class="btn btn-sm">+ Pasang Kosan</a>
+            <% } else { %>
+              <a href="/login" class="btn btn-outline btn-sm hide-sm">Masuk Pemilik</a>
+              <a href="/saya/pasang" class="btn btn-sm">Pasang Kosan</a>
+            <% } %>
+          </div>
+        <% } %>
+      </nav>
+    </div>
+  </header>
+  <main>

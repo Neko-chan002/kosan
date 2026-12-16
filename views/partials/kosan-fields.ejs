@@ -1,0 +1,58 @@
+<% const fas = data.fasilitas || []; %>
+<div class="field">
+  <label for="nama">Nama kosan</label>
+  <input id="nama" name="nama" class="input" required value="<%= data.nama || '' %>" />
+</div>
+<div class="field">
+  <label for="alamat">Alamat lengkap</label>
+  <input id="alamat" name="alamat" class="input" required value="<%= data.alamat || '' %>" placeholder="mis. Jl. Cisaranten Kulon No. 12, Bandung" />
+</div>
+<div class="row field">
+  <div>
+    <label for="tipe">Tipe</label>
+    <select id="tipe" name="tipe" class="input">
+      <% TIPE.forEach(t => { %><option value="<%= t %>" <%= data.tipe === t ? 'selected' : '' %>><%= t %></option><% }) %>
+    </select>
+  </div>
+  <div>
+    <label for="harga">Harga per bulan (Rp)</label>
+    <input id="harga" name="harga" class="input" required inputmode="numeric" value="<%= data.harga || '' %>" placeholder="mis. 750000" />
+  </div>
+</div>
+<div class="row field">
+  <div>
+    <label for="kamarTersedia">Kamar tersedia</label>
+    <input id="kamarTersedia" name="kamarTersedia" type="number" min="0" class="input" value="<%= data.kamarTersedia ?? 1 %>" />
+  </div>
+  <div>
+    <label for="whatsapp">Nomor WhatsApp</label>
+    <input id="whatsapp" name="whatsapp" class="input" required inputmode="tel" value="<%= data.whatsapp || '' %>" placeholder="mis. 081234567890" />
+  </div>
+</div>
+<div class="field">
+  <label>Fasilitas</label>
+  <div class="check-grid">
+    <% Object.entries(FASILITAS).forEach(([key, label]) => { %>
+      <label class="check"><input type="checkbox" name="fasilitas" value="<%= key %>" <%= fas.includes(key) ? 'checked' : '' %> /> <%= label %></label>
+    <% }) %>
+  </div>
+</div>
+<div class="field">
+  <label for="deskripsi">Deskripsi (opsional)</label>
+  <textarea id="deskripsi" name="deskripsi" class="input" placeholder="Ceritakan suasana kos, jarak ke kampus/jalan utama, aturan jam malam, dll."><%= data.deskripsi || '' %></textarea>
+</div>
+<div class="field">
+  <label for="foto">Foto kosan (maks. 8 foto)</label>
+  <% if (data.foto && data.foto.length) { %>
+    <div class="foto-edit">
+      <% data.foto.forEach(f => { %>
+        <div class="foto-item">
+          <img src="<%= f %>" alt="" />
+          <label><input type="checkbox" name="fotoLama" value="<%= f %>" checked /> Simpan</label>
+        </div>
+      <% }) %>
+    </div>
+  <% } %>
+  <input id="foto" name="foto" type="file" class="input" accept="image/png,image/jpeg,image/webp" multiple />
+  <div class="hint">Format JPG/PNG/WEBP, maks 5 MB per foto.<%= data.foto && data.foto.length ? ' Foto baru akan ditambahkan bersama foto yang dicentang.' : ' Foto pertama jadi foto utama.' %></div>
+</div>

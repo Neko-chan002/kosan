@@ -1,0 +1,74 @@
+<%- include('../partials/header', { title: 'Kosan Saya' }) %>
+<section class="container">
+  <div class="page-head">
+    <div>
+      <h1 class="page-title">Kosan Saya</h1>
+      <p class="page-sub" style="margin-bottom:0">Halo, <strong><%= owner.name %></strong> (<%= owner.email %>)</p>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <a href="/saya/profil" class="btn btn-ghost">Profil & Keluar</a>
+      <a href="/saya/pasang" class="btn">+ Pasang Kosan Baru</a>
+    </div>
+  </div>
+
+  <%- include('../partials/flash') %>
+
+  <div class="stats">
+    <div class="card stat"><div class="num"><%= stats.total %></div><div class="lbl">Total kosan saya</div></div>
+    <div class="card stat"><div class="num" style="color:var(--green)"><%= stats.tayang %></div><div class="lbl">Sedang tayang</div></div>
+    <div class="card stat"><div class="num" style="color:#a07800"><%= stats.menunggu %></div><div class="lbl">Menunggu tinjauan</div></div>
+    <div class="card stat"><div class="num"><%= stats.dilihat %></div><div class="lbl">Total dilihat</div></div>
+  </div>
+
+  <% if (!list.length) { %>
+    <div class="card empty" style="margin-bottom:40px">
+      <h3 style="color:var(--text);margin-bottom:6px">Kamu belum memasang kosan</h3>
+      <p class="muted">Pasang info kosan pertamamu supaya calon penyewa mudah menemukan.</p>
+      <a href="/saya/pasang" class="btn">+ Pasang Kosan Pertama</a>
+    </div>
+  <% } else { %>
+    <div class="card table-wrap">
+      <table class="responsive-table">
+        <thead>
+          <tr><th>Kosan</th><th>Harga</th><th>Sisa Kamar</th><th>Status</th><th>Dilihat</th><th>Aksi</th></tr>
+        </thead>
+        <tbody>
+          <% list.forEach(k => { %>
+          <tr>
+            <td class="td-main">
+              <div class="cell-kos">
+                <div class="placeholder thumb"><% if (k.foto[0]) { %><img src="<%= k.foto[0] %>" alt="" /><% } else { %>Foto<% } %></div>
+                <div>
+                  <a href="/kosan/<%= k.id %>"><strong><%= k.nama %></strong></a>
+                  <small><%= k.alamat %> · <%= k.tipe %></small>
+                  <% if (k.status === 'rejected' && k.alasanTolak) { %>
+                    <small style="color:var(--red)">Alasan ditolak: <%= k.alasanTolak %></small>
+                  <% } %>
+                </div>
+              </div>
+            </td>
+            <td data-label="Harga" style="white-space:nowrap"><%= rupiah(k.harga) %></td>
+            <td data-label="Sisa Kamar">
+              <div class="kamar-ctrl" data-url="/saya/kosan/<%= k.id %>/kamar">
+                <button type="button" data-kamar-delta="-1" aria-label="Kurangi">−</button>
+                <span><%= k.kamarTersedia ?? 0 %></span>
+                <button type="button" data-kamar-delta="1" aria-label="Tambah">+</button>
+              </div>
+            </td>
+            <td data-label="Status"><span class="badge badge-<%= k.status %>"><%= STATUS_LABEL[k.status] %></span></td>
+            <td data-label="Dilihat"><%= k.views || 0 %>×</td>
+            <td class="td-actions">
+              <div class="actions">
+                <a href="/kosan/<%= k.id %>" class="btn btn-sm btn-ghost">Lihat</a>
+                <a href="/saya/kosan/<%= k.id %>/edit" class="btn btn-sm btn-outline">Edit</a>
+                <form method="post" action="/saya/kosan/<%= k.id %>/hapus" onsubmit="return confirm('Hapus <%= k.nama.replace(/'/g, '') %>?')"><button class="btn btn-sm btn-danger">Hapus</button></form>
+              </div>
+            </td>
+          </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+  <% } %>
+</section>
+<%- include('../partials/footer') %>

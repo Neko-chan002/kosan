@@ -1,0 +1,53 @@
+<%- include('../partials/header', { title: u.name, adminNav: true }) %>
+<section class="container" style="padding-bottom:48px">
+  <div style="margin-top:24px"><a href="/admin/pengguna" class="link" style="font-size:13px">← Kembali ke kelola pengguna</a></div>
+
+  <%- include('../partials/flash') %>
+
+  <div class="card" style="margin:14px 0 20px;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap">
+    <div style="display:flex;align-items:center;gap:14px">
+      <img src="<%= u.picture %>" alt="" style="width:60px;height:60px;border-radius:50%;object-fit:cover" />
+      <div>
+        <h1 style="font-size:22px"><%= u.name %></h1>
+        <div class="muted" style="font-size:13px"><%= u.email %> · WA: <%= u.whatsapp || '—' %></div>
+        <div style="margin-top:6px;display:flex;gap:6px">
+          <span class="badge <%= isAdmin ? 'badge-approved' : 'badge-muted' %>"><%= isAdmin ? 'Admin' : 'Pemilik' %></span>
+          <% if (u.blocked) { %><span class="badge badge-rejected">Diblokir</span><% } %>
+        </div>
+      </div>
+    </div>
+    <% if (u.id !== admin.id && !superAdmin) { %>
+      <div class="actions">
+        <form method="post" action="/admin/pengguna/<%= u.id %>/aksi">
+          <input type="hidden" name="aksi" value="<%= u.blocked ? 'unblock' : 'block' %>" />
+          <button class="btn <%= u.blocked ? '' : 'btn-danger' %>"><%= u.blocked ? 'Aktifkan Kembali' : 'Blokir Pengguna' %></button>
+        </form>
+        <form method="post" action="/admin/pengguna/<%= u.id %>/aksi">
+          <input type="hidden" name="aksi" value="<%= isAdmin ? 'removeAdmin' : 'makeAdmin' %>" />
+          <button class="btn btn-ghost"><%= isAdmin ? 'Cabut Akses Admin' : 'Jadikan Admin' %></button>
+        </form>
+      </div>
+    <% } %>
+  </div>
+
+  <h2 style="font-size:18px;margin-bottom:12px">Kosan milik <%= u.name %> (<%= kosan.length %>)</h2>
+  <div class="card table-wrap">
+    <table class="responsive-table">
+      <thead><tr><th>Nama Kosan</th><th>Tipe</th><th>Harga</th><th>Status</th><th>Dilihat</th><th>Aksi</th></tr></thead>
+      <tbody>
+        <% if (!kosan.length) { %><tr><td colspan="6" class="empty">Belum memiliki kosan.</td></tr><% } %>
+        <% kosan.forEach(k => { %>
+        <tr>
+          <td class="td-main"><a href="/kosan/<%= k.id %>" target="_blank"><strong><%= k.nama %></strong></a><small class="muted" style="display:block"><%= k.alamat %></small></td>
+          <td data-label="Tipe"><span class="badge"><%= k.tipe %></span></td>
+          <td data-label="Harga"><%= rupiah(k.harga) %></td>
+          <td data-label="Status"><span class="badge badge-<%= k.status %>"><%= STATUS_LABEL[k.status] %></span></td>
+          <td data-label="Dilihat"><%= k.views || 0 %>×</td>
+          <td class="td-actions"><a href="/admin/kosan/<%= k.id %>/edit" class="btn btn-sm btn-outline">Edit</a></td>
+        </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+</section>
+<%- include('../partials/footer') %>

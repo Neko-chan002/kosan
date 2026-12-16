@@ -1,0 +1,39 @@
+<div class="list" data-count="<%= hasil.length %>">
+  <% if (!hasil.length) { %>
+    <div class="card empty">
+      <% if (locals.kosongFavorit) { %>
+        <h3 style="color:var(--text);margin-bottom:6px">Belum ada kosan favorit</h3>
+        <p class="muted">Tekan ikon hati (♡) di kosan yang Anda suka untuk menyimpannya di sini.</p>
+        <a href="/cari" class="btn" style="margin-top:8px">Cari Kosan</a>
+      <% } else { %>
+        <h3 style="color:var(--text);margin-bottom:6px">Belum ada kosan yang cocok</h3>
+        Coba ubah filter, kata kunci, atau naikkan harga maksimal.
+      <% } %>
+    </div>
+  <% } %>
+  <% hasil.forEach(k => { %>
+    <article class="card kos-card">
+      <div class="placeholder">
+        <button type="button" class="fav-btn" data-fav-toggle data-id="<%= k.id %>" aria-label="Simpan favorit">♡</button>
+        <a href="/kosan/<%= k.id %>" style="width:100%;height:100%;display:flex;align-items:center;justify-content:center">
+          <% if (k.foto[0]) { %><img src="<%= k.foto[0] %>" alt="Foto <%= k.nama %>" /><% } else { %>Foto kosan<% } %>
+        </a>
+      </div>
+      <div class="kos-info">
+        <div class="top">
+          <h3><a href="/kosan/<%= k.id %>"><%= k.nama %></a></h3>
+          <div style="display:flex;gap:6px;flex-shrink:0">
+            <% if (k.kamarTersedia === 0) { %><span class="badge badge-muted">Penuh</span><% } else { %><span class="badge badge-approved"><%= k.kamarTersedia %> kamar</span><% } %>
+            <span class="badge"><%= k.tipe %></span>
+          </div>
+        </div>
+        <div class="loc"><%= k.alamat %></div>
+        <div class="fas"><%= ringkasFasilitas(k) %></div>
+        <div class="bottom">
+          <div class="price"><%= rupiah(k.harga) %><small>/ bulan</small></div>
+          <a href="/kosan/<%= k.id %>" class="btn btn-sm">Lihat detail</a>
+        </div>
+      </div>
+    </article>
+  <% }) %>
+</div>

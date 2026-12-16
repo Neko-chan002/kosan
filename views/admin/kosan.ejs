@@ -1,0 +1,71 @@
+<%- include('../partials/header', { title: 'Kelola Kosan', adminNav: true }) %>
+<section class="container">
+  <div class="page-head">
+    <div>
+      <h1 class="page-title">Kelola Kosan</h1>
+      <p class="page-sub" style="margin-bottom:0">Setujui, tolak, edit, atau hapus seluruh kosan yang masuk.</p>
+    </div>
+    <a href="/admin/kosan/baru" class="btn">+ Tambah Kosan</a>
+  </div>
+
+  <%- include('../partials/flash') %>
+
+  <div class="tabs" style="justify-content:space-between">
+    <div style="display:flex;gap:6px;flex-wrap:wrap">
+      <% [['semua','Semua'],['pending','Menunggu'],['approved','Tayang'],['rejected','Ditolak']].forEach(([v,l]) => { %>
+        <a href="/admin/kosan?status=<%= v %><%= q ? '&q=' + encodeURIComponent(q) : '' %>" class="<%= status === v ? 'active' : '' %>"><%= l %> (<%= counts[v] %>)</a>
+      <% }) %>
+    </div>
+    <form method="get" action="/admin/kosan" class="search-inline">
+      <input type="hidden" name="status" value="<%= status %>" />
+      <input name="q" class="input" value="<%= q %>" placeholder="Cari nama / pemilik..." />
+      <button class="btn btn-sm btn-ghost">Cari</button>
+    </form>
+  </div>
+
+  <div class="card table-wrap">
+    <table class="responsive-table">
+      <thead>
+        <tr><th>Kosan</th><th>Pemilik</th><th>Harga</th><th>Kamar</th><th>Status</th><th>Aksi</th></tr>
+      </thead>
+      <tbody>
+        <% if (!list.length) { %>
+          <tr><td colspan="6" class="empty">Tidak ada data kosan.</td></tr>
+        <% } %>
+        <% list.forEach(k => { %>
+        <tr>
+          <td class="td-main">
+            <div class="cell-kos">
+              <div class="placeholder thumb"><% if (k.foto[0]) { %><img src="<%= k.foto[0] %>" alt="" /><% } else { %>Foto<% } %></div>
+              <div>
+                <a href="/kosan/<%= k.id %>" target="_blank"><strong><%= k.nama %></strong></a>
+                <small><%= k.alamat %> · <span class="badge" style="padding:1px 7px;font-size:11px"><%= k.tipe %></span></small>
+              </div>
+            </div>
+          </td>
+          <td data-label="Pemilik"><a href="/admin/pengguna/<%= k.ownerId %>" class="link" style="font-size:13px"><%= ownerName(k.ownerId) %></a></td>
+          <td data-label="Harga" style="white-space:nowrap"><%= rupiah(k.harga) %></td>
+          <td data-label="Kamar"><%= k.kamarTersedia ?? 0 %></td>
+          <td data-label="Status"><span class="badge badge-<%= k.status %>"><%= STATUS_LABEL[k.status] %></span></td>
+          <td class="td-actions">
+            <div class="actions">
+              <% if (k.status !== 'approved') { %>
+                <form method="post" action="/admin/kosan/<%= k.id %>/status"><input type="hidden" name="status" value="approved" /><button class="btn btn-sm">Setujui</button></form>
+              <% } %>
+              <% if (k.status === 'pending') { %>
+                <form method="post" action="/admin/kosan/<%= k.id %>/status" onsubmit="const a=prompt('Alasan penolakan (opsional):'); if(a===null) return false; this.alasan.value=a;"><input type="hidden" name="status" value="rejected" /><input type="hidden" name="alasan" value="" /><button class="btn btn-sm btn-ghost">Tolak</button></form>
+              <% } %>
+              <% if (k.status === 'approved') { %>
+                <form method="post" action="/admin/kosan/<%= k.id %>/status"><input type="hidden" name="status" value="pending" /><button class="btn btn-sm btn-ghost">Sembunyikan</button></form>
+              <% } %>
+              <a href="/admin/kosan/<%= k.id %>/edit" class="btn btn-sm btn-outline">Edit</a>
+              <form method="post" action="/admin/kosan/<%= k.id %>/hapus" onsubmit="return confirm('Hapus <%= k.nama.replace(/'/g, '') %>?')"><button class="btn btn-sm btn-danger">Hapus</button></form>
+            </div>
+          </td>
+        </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+</section>
+<%- include('../partials/footer') %>

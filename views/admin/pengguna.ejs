@@ -1,0 +1,64 @@
+<%- include('../partials/header', { title: 'Kelola Pengguna', adminNav: true }) %>
+<section class="container">
+  <div class="page-head">
+    <div>
+      <h1 class="page-title">Kelola Pengguna</h1>
+      <p class="page-sub" style="margin-bottom:0">Daftar akun pemilik kosan & admin yang masuk dengan Google.</p>
+    </div>
+    <form method="get" action="/admin/pengguna" class="search-inline">
+      <input name="q" class="input" value="<%= q %>" placeholder="Cari nama / email..." />
+      <button class="btn btn-ghost">Cari</button>
+    </form>
+  </div>
+
+  <%- include('../partials/flash') %>
+
+  <div class="card table-wrap">
+    <table class="responsive-table">
+      <thead>
+        <tr><th>Pengguna</th><th>Peran</th><th>Kosan</th><th>Login Terakhir</th><th>Status</th><th>Aksi</th></tr>
+      </thead>
+      <tbody>
+        <% if (!list.length) { %>
+          <tr><td colspan="6" class="empty">Tidak ada pengguna ditemukan.</td></tr>
+        <% } %>
+        <% list.forEach(u => { %>
+        <tr>
+          <td class="td-main">
+            <div class="cell-kos">
+              <img src="<%= u.picture %>" alt="" style="width:36px;height:36px;border-radius:50%;object-fit:cover" />
+              <div>
+                <a href="/admin/pengguna/<%= u.id %>"><strong><%= u.name %></strong></a>
+                <small><%= u.email %></small>
+              </div>
+            </div>
+          </td>
+          <td data-label="Peran"><span class="badge <%= u.isAdmin ? 'badge-approved' : 'badge-muted' %>"><%= u.isAdmin ? 'Admin' : 'Pemilik' %></span></td>
+          <td data-label="Kosan"><span><%= u.jumlahKosan %> <small class="muted">(<%= u.tayang %> tayang)</small></span></td>
+          <td data-label="Login Terakhir" class="muted" style="font-size:13px"><%= u.lastLogin ? waktuLalu(u.lastLogin) : 'Belum pernah' %></td>
+          <td data-label="Status">
+            <% if (u.blocked) { %><span class="badge badge-rejected">Diblokir</span>
+            <% } else { %><span class="badge badge-approved">Aktif</span><% } %>
+          </td>
+          <td class="td-actions">
+            <div class="actions">
+              <a href="/admin/pengguna/<%= u.id %>" class="btn btn-sm btn-outline">Detail</a>
+              <% if (u.id !== admin.id && !u.superAdmin) { %>
+                <form method="post" action="/admin/pengguna/<%= u.id %>/aksi">
+                  <input type="hidden" name="aksi" value="<%= u.blocked ? 'unblock' : 'block' %>" />
+                  <button class="btn btn-sm <%= u.blocked ? '' : 'btn-danger' %>"><%= u.blocked ? 'Aktifkan' : 'Blokir' %></button>
+                </form>
+                <form method="post" action="/admin/pengguna/<%= u.id %>/aksi">
+                  <input type="hidden" name="aksi" value="<%= u.isAdmin ? 'removeAdmin' : 'makeAdmin' %>" />
+                  <button class="btn btn-sm btn-ghost"><%= u.isAdmin ? 'Cabut Admin' : 'Jadikan Admin' %></button>
+                </form>
+              <% } %>
+            </div>
+          </td>
+        </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+</section>
+<%- include('../partials/footer') %>

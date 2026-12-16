@@ -1,0 +1,61 @@
+<%- include('partials/header', { title: 'Cari Kosan' }) %>
+<section class="container">
+  <div class="cari-top">
+    <div>
+      <h1 class="page-title">Kosan di Cisaranten</h1>
+      <p class="page-sub" id="cariCount" style="margin-bottom:0"><%= hasil.length %> kosan ditemukan</p>
+    </div>
+  </div>
+
+  <div class="cari-layout">
+    <form class="card filter" method="get" action="/cari" id="filterForm">
+      <button type="button" class="filter-toggle" id="filterToggle" aria-expanded="false">
+        <span>Filter & Urutkan</span>
+        <span class="chev">▾</span>
+      </button>
+      <h3 class="filter-title">Filter & Urutkan</h3>
+      <div class="filter-body" id="filterBody">
+      <div class="field">
+        <label for="q">Cari nama / jalan</label>
+        <input id="q" name="q" class="input" value="<%= filter.q %>" placeholder="mis. Melati atau Arcamanik" />
+      </div>
+      <div class="filter-row-sm">
+        <div class="field">
+          <label for="sort">Urutkan</label>
+          <select id="sort" name="sort" class="input">
+            <% Object.entries(SORT_OPSI).forEach(([k, v]) => { %>
+              <option value="<%= k %>" <%= filter.sort === k ? 'selected' : '' %>><%= v %></option>
+            <% }) %>
+          </select>
+        </div>
+        <div class="field">
+          <label for="tipe">Tipe</label>
+          <select id="tipe" name="tipe" class="input">
+            <option value="Semua">Semua</option>
+            <% TIPE.forEach(t => { %><option value="<%= t %>" <%= filter.tipe === t ? 'selected' : '' %>><%= t %></option><% }) %>
+          </select>
+        </div>
+      </div>
+      <div class="field">
+        <label for="harga">Harga maksimal</label>
+        <select id="harga" name="harga" class="input">
+          <option value="">Berapa saja</option>
+          <% HARGA_OPSI.forEach(h => { %><option value="<%= h %>" <%= filter.harga === h ? 'selected' : '' %>><%= rupiah(h) %></option><% }) %>
+        </select>
+      </div>
+      <div class="field">
+        <label>Fasilitas</label>
+        <div class="filter-checks">
+          <% Object.entries(FASILITAS).forEach(([key, label]) => { %>
+            <label class="check"><input type="checkbox" name="fasilitas" value="<%= key %>" <%= filter.fasilitas.includes(key) ? 'checked' : '' %> /> <%= label %></label>
+          <% }) %>
+        </div>
+      </div>
+      <a href="/cari" class="link" style="font-size:13px">Reset filter</a>
+      </div>
+    </form>
+
+    <div id="hasilWrap"><%- include('partials/hasil', { hasil }) %></div>
+  </div>
+</section>
+<%- include('partials/footer') %>

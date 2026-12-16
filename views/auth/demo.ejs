@@ -1,0 +1,43 @@
+<%- include('../partials/header', { title: 'Pilih Akun Google (Demo)', adminNav: as === 'admin' }) %>
+<section class="auth-wrap">
+  <div class="card auth-card">
+    <span class="badge" style="margin-bottom:10px">Mode Demo Google</span>
+    <h1>Pilih akun Google</h1>
+    <p class="page-sub" style="margin-bottom:8px">
+      Login sebagai <strong><%= as === 'admin' ? 'Admin' : 'Pemilik Kosan' %></strong>. Klik salah satu akun di bawah atau tulis email baru.
+    </p>
+
+    <%- include('../partials/flash') %>
+
+    <div class="demo-list">
+      <% akun.forEach(u => { %>
+        <form method="post" action="/auth/demo" style="margin:0">
+          <input type="hidden" name="email" value="<%= u.email %>" />
+          <input type="hidden" name="name" value="<%= u.name %>" />
+          <button type="submit" class="demo-item">
+            <img src="<%= u.picture %>" alt="" />
+            <div>
+              <strong><%= u.name %></strong>
+              <small><%= u.email %><%= u.blocked ? ' · (diblokir)' : '' %></small>
+            </div>
+          </button>
+        </form>
+      <% }) %>
+    </div>
+
+    <form method="post" action="/auth/demo" style="border-top:1px solid var(--border);padding-top:14px">
+      <div class="field" style="margin-bottom:10px">
+        <label for="email">Atau masuk pakai email lain</label>
+        <input id="email" name="email" type="email" class="input" required placeholder="nama@gmail.com" />
+      </div>
+      <div class="field" style="margin-bottom:12px">
+        <label for="name">Nama tampilan (opsional)</label>
+        <input id="name" name="name" class="input" placeholder="mis. Andi Wijaya" />
+      </div>
+      <button type="submit" class="btn btn-outline btn-block">Masuk dengan Email Ini</button>
+    </form>
+
+    <p style="text-align:center;margin:14px 0 0"><a href="<%= as === 'admin' ? '/admin/login' : '/login' %>" class="link">← Batal</a></p>
+  </div>
+</section>
+<%- include('../partials/footer') %>

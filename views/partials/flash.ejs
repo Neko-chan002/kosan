@@ -1,0 +1,3 @@
+<% if (flash && flash.msg) { %>
+  <div class="alert alert-<%= flash.type === 'error' ? 'error' : 'success' %>"><%= flash.msg %></div>
+<% } %>

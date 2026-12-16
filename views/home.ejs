@@ -1,0 +1,94 @@
+<%- include('partials/header') %>
+<section class="hero container">
+  <%- include('partials/flash') %>
+  <h1>Cari kosan di Cisaranten,<br />tanpa keliling komplek.</h1>
+  <p>Lihat foto, harga, ketersediaan kamar, dan fasilitas kosan dalam satu tempat, lalu hubungi pemiliknya langsung.</p>
+
+  <form class="card search-box" action="/cari" method="get">
+    <div class="field">
+      <label for="lokasi">Lokasi</label>
+      <select id="lokasi" name="lokasi" class="input">
+        <option>Cisaranten, Bandung</option>
+      </select>
+    </div>
+    <div class="field">
+      <label for="tipe">Tipe</label>
+      <select id="tipe" name="tipe" class="input">
+        <option value="Semua">Semua</option>
+        <% TIPE.forEach(t => { %><option value="<%= t %>"><%= t %></option><% }) %>
+      </select>
+    </div>
+    <div class="field">
+      <label for="harga">Harga maksimal</label>
+      <select id="harga" name="harga" class="input">
+        <% HARGA_OPSI.forEach(h => { %><option value="<%= h %>" <%= h === 1000000 ? 'selected' : '' %>><%= rupiah(h) %></option><% }) %>
+        <option value="">Berapa saja</option>
+      </select>
+    </div>
+    <button class="btn" type="submit">Cari Kosan</button>
+  </form>
+
+  <div class="hero-stats">
+    <span><strong><%= total %></strong> kosan aktif</span>
+    <span>Mulai <strong><%= rupiah(termurah) %></strong>/bulan</span>
+    <span><strong><%= totalPemilik %></strong> pemilik terverifikasi</span>
+  </div>
+
+  <div class="features">
+    <div class="card">
+      <h3>Satu tempat</h3>
+      <p>Tidak perlu bertanya dari orang ke orang atau keliling komplek.</p>
+    </div>
+    <div class="card">
+      <h3>Info jelas</h3>
+      <p>Foto kamar, harga, sisa kamar, dan fasilitas jelas sebelum Anda datang.</p>
+    </div>
+    <div class="card">
+      <h3>Langsung ke pemilik</h3>
+      <p>Hubungi pemilik lewat WhatsApp langsung dari halaman kosan.</p>
+    </div>
+  </div>
+
+  <div class="section-head" id="kosan-list">
+    <h2><%= tampilSemua ? 'Semua kosan di Cisaranten (' + total + ')' : 'Kosan terbaru di Cisaranten' %></h2>
+    <div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap">
+      <% if (tampilSemua) { %>
+        <a href="/#kosan-list" class="link">Tampilkan 6 saja</a>
+        <a href="/cari" class="btn btn-sm btn-outline">Filter di Cari Kosan →</a>
+      <% } else { %>
+        <a href="/?semua=1#kosan-list" class="link">Semua kosan (<%= total %>) →</a>
+      <% } %>
+    </div>
+  </div>
+  <div class="grid-3">
+    <% terbaru.forEach(k => { %>
+      <article class="card mini-card">
+        <div class="placeholder">
+          <button type="button" class="fav-btn" data-fav-toggle data-id="<%= k.id %>" aria-label="Simpan favorit">♡</button>
+          <a href="/kosan/<%= k.id %>" style="width:100%;height:100%;display:flex;align-items:center;justify-content:center">
+            <% if (k.foto[0]) { %><img src="<%= k.foto[0] %>" alt="<%= k.nama %>" /><% } else { %>Foto kosan<% } %>
+          </a>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+          <h3><a href="/kosan/<%= k.id %>"><%= k.nama %></a></h3>
+          <span class="badge"><%= k.tipe %></span>
+        </div>
+        <div class="muted" style="font-size:13px"><%= k.alamat %></div>
+        <div class="muted" style="font-size:12px">Pemilik: <strong><%= ownerName(k.ownerId) %></strong></div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:auto">
+          <strong style="color:var(--green)"><%= rupiah(k.harga) %><small class="muted" style="font-weight:400">/bln</small></strong>
+          <a href="/kosan/<%= k.id %>" class="link" style="font-size:13px">Detail →</a>
+        </div>
+      </article>
+    <% }) %>
+  </div>
+
+  <div class="card cta-owner">
+    <div>
+      <h2 style="font-size:20px;margin-bottom:4px">Punya kosan di sekitar Cisaranten?</h2>
+      <p class="muted" style="margin:0;font-size:14px">Masuk dengan akun Google, pasang info kosanmu, dan kelola sisa kamar kapan saja.</p>
+    </div>
+    <a href="/saya/pasang" class="btn">Pasang Kosan Gratis</a>
+  </div>
+</section>
+<%- include('partials/footer') %>

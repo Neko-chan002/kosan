@@ -1,0 +1,108 @@
+<%- include('partials/header', { title: k.nama }) %>
+<section class="container">
+  <% if (preview) { %>
+    <div class="alert alert-warn" style="margin-top:20px">
+      Pratinjau: kosan ini berstatus <strong><%= STATUS_LABEL[k.status] %></strong> dan belum tampil di pencarian publik.
+    </div>
+  <% } %>
+
+  <div class="gallery" id="kosGallery" data-fotos='<%- JSON.stringify(k.foto || []) %>'>
+    <div class="placeholder main" data-index="0">
+      <% if (k.foto[0]) { %>
+        <img id="mainSlide" src="<%= k.foto[0] %>" alt="Foto <%= k.nama %>" />
+        <% if (k.foto.length > 1) { %>
+          <button type="button" class="slide-nav prev" data-slide="prev" aria-label="Sebelumnya">‹</button>
+          <button type="button" class="slide-nav next" data-slide="next" aria-label="Berikutnya">›</button>
+          <span class="slide-count" id="slideCount">1 / <%= k.foto.length %></span>
+        <% } %>
+      <% } else { %>Foto kamar<% } %>
+    </div>
+    <div class="side">
+      <div class="placeholder" data-index="1">
+        <% if (k.foto[1]) { %><img src="<%= k.foto[1] %>" alt="Foto 2" /><% } else { %>Kamar mandi (<%= k.fasilitas.includes('kmdalam') ? 'di dalam' : 'di luar' %>)<% } %>
+      </div>
+      <div class="placeholder" data-index="2">
+        <% if (k.foto[2]) { %><img src="<%= k.foto[2] %>" alt="Foto 3" /><% } else { %><%= k.fasilitas.includes('parkir') ? 'Parkiran' : 'Lingkungan' %><% } %>
+      </div>
+    </div>
+  </div>
+
+  <div class="detail-layout">
+    <div>
+      <h1><%= k.nama %></h1>
+      <div class="detail-meta">
+        <span><%= k.alamat %></span>
+        <span class="badge"><%= k.tipe %></span>
+        <% if (k.kamarTersedia === 0) { %>
+          <span class="badge badge-muted">Kamar penuh</span>
+        <% } else { %>
+          <span class="badge badge-approved">Tersedia <%= k.kamarTersedia %> kamar</span>
+        <% } %>
+        <span><%= k.views || 0 %>× dilihat</span>
+      </div>
+
+      <div class="stack">
+        <div class="card">
+          <h3>Fasilitas & Deskripsi</h3>
+          <div class="chips">
+            <% k.fasilitas.forEach(f => { if (FASILITAS[f]) { %><span class="chip">✓ <%= FASILITAS[f] %></span><% } }) %>
+            <% if (!k.fasilitas.includes('kmdalam')) { %><span class="chip">Kamar mandi luar</span><% } %>
+          </div>
+          <p class="muted" style="margin:0;font-size:14px"><%= k.deskripsi || ringkasFasilitas(k, 10) + '.' %></p>
+        </div>
+
+        <div class="card">
+          <h3>Lokasi</h3>
+          <p class="muted" style="margin:0 0 10px;font-size:13px"><%= k.alamat %></p>
+          <iframe class="map" loading="lazy" referrerpolicy="no-referrer-when-downgrade"
+            src="https://maps.google.com/maps?q=<%= encodeURIComponent(k.alamat) %>&z=15&output=embed" title="Peta lokasi"></iframe>
+        </div>
+      </div>
+    </div>
+
+    <aside class="card price-card">
+      <div class="price"><%= rupiah(k.harga) %></div>
+      <p class="muted" style="font-size:12px;margin:2px 0 0">per bulan<%= k.fasilitas.includes('listrik') ? ', sudah termasuk listrik' : '' %></p>
+
+      <% if (pemilik) { %>
+      <div class="owner-box">
+        <img src="<%= pemilik.picture %>" alt="" />
+        <div>
+          <strong style="font-size:14px;display:block"><%= pemilik.name %></strong>
+          <small class="muted">Pemilik kosan</small>
+        </div>
+      </div>
+      <% } %>
+
+      <a href="<%= wa %>" target="_blank" rel="noopener" class="btn btn-block" style="margin-bottom:8px">Hubungi lewat WhatsApp</a>
+      <button type="button" id="detailFavBtn" class="btn btn-outline btn-block" data-fav-toggle data-id="<%= k.id %>" data-label="1">♡ Simpan ke Favorit</button>
+      <a href="/cari" class="link" style="display:block;text-align:center;margin-top:12px">← Kembali ke pencarian</a>
+    </aside>
+  </div>
+
+  <% if (mirip.length) { %>
+    <div class="section-head"><h2>Kosan serupa di sekitar sini</h2></div>
+    <div class="grid-3">
+      <% mirip.forEach(m => { %>
+        <article class="card mini-card">
+          <div class="placeholder">
+            <a href="/kosan/<%= m.id %>" style="width:100%;height:100%;display:flex;align-items:center;justify-content:center">
+              <% if (m.foto[0]) { %><img src="<%= m.foto[0] %>" alt="<%= m.nama %>" /><% } else { %>Foto kosan<% } %>
+            </a>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <h3><a href="/kosan/<%= m.id %>"><%= m.nama %></a></h3>
+            <span class="badge"><%= m.tipe %></span>
+          </div>
+          <strong style="color:var(--green)"><%= rupiah(m.harga) %><small class="muted" style="font-weight:400">/bln</small></strong>
+        </article>
+      <% }) %>
+    </div>
+  <% } %>
+</section>
+
+<div class="lightbox" id="lightbox">
+  <button type="button" class="close" aria-label="Tutup">×</button>
+  <img id="lbImg" src="" alt="Perbesaran foto" />
+</div>
+<%- include('partials/footer') %>

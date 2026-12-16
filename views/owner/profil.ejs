@@ -1,0 +1,40 @@
+<%- include('../partials/header', { title: 'Profil Pemilik' }) %>
+<section class="container" style="max-width:560px;padding:28px 24px 56px">
+  <a href="/saya" class="link" style="font-size:13px">← Kembali ke Kosan Saya</a>
+  <div class="card" style="margin-top:12px">
+    <div style="display:flex;align-items:center;gap:14px;margin-bottom:20px">
+      <img src="<%= owner.picture %>" alt="" style="width:60px;height:60px;border-radius:50%;object-fit:cover" />
+      <div>
+        <h1 style="font-size:20px"><%= owner.name %></h1>
+        <div class="muted" style="font-size:13px"><%= owner.email %> · Login via Google</div>
+      </div>
+    </div>
+
+    <%- include('../partials/flash') %>
+    <% if (errors.length) { %>
+      <div class="alert alert-error"><ul><% errors.forEach(e => { %><li><%= e %></li><% }) %></ul></div>
+    <% } %>
+
+    <form method="post" action="/saya/profil">
+      <div class="field">
+        <label for="name">Nama tampilan</label>
+        <input id="name" name="name" class="input" value="<%= owner.name %>" required />
+      </div>
+      <div class="field">
+        <label for="whatsapp">Nomor WhatsApp utama</label>
+        <input id="whatsapp" name="whatsapp" class="input" inputmode="tel" value="<%= owner.whatsapp || '' %>" placeholder="mis. 081234567890" />
+        <div class="hint">Otomatis dipakai saat Anda memasang kosan baru.</div>
+      </div>
+      <label class="check" style="margin-bottom:16px">
+        <input type="checkbox" name="terapkan" value="1" /> Perbarui nomor WhatsApp di semua kosan saya sekarang
+      </label>
+      <button type="submit" class="btn btn-block">Simpan Profil</button>
+    </form>
+
+    <hr style="border:0;border-top:1px solid var(--border);margin:20px 0" />
+    <form method="post" action="/logout" style="margin:0">
+      <button type="submit" class="btn btn-ghost btn-block">Keluar dari Akun</button>
+    </form>
+  </div>
+</section>
+<%- include('../partials/footer') %>
